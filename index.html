@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>昭禾信息科技（泸州）有限公司</title>
+  <meta name="description" content="昭禾信息科技（泸州）有限公司官方网站。Zhaohe Information Technology (Luzhou) Co., Ltd. 旗下产品「昭禾」帮助用户记录饮食与训练。" />
+  <meta name="theme-color" content="#0B1F3A" />  <style>
+    :root {
+      --ink: #0f1b2d;
+      --muted: #5b6b82;
+      --line: rgba(15, 27, 45, 0.08);
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --brand: #1f4b99;
+      --brand-deep: #0b1f3a;
+      --accent: #2f6fed;
+      --soft: #e8eef8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #d9e6ff 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #efe8ff 0%, transparent 45%),
+        var(--bg);
+      line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(14px);
+      background: rgba(243, 246, 251, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0; gap: 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none;
+    }
+    .mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(145deg, #2f6fed, #0b1f3a);
+      color: #fff; display: grid; place-items: center; font-weight: 700; letter-spacing: .02em;
+      box-shadow: 0 10px 24px rgba(47, 111, 237, .25);
+    }
+    .logo strong { display: block; font-size: 1rem; }
+    .logo span { display: block; font-size: .78rem; color: var(--muted); margin-top: 1px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); font-size: .95rem; text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+      text-decoration: none !important; border: 1px solid transparent; transition: .2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2f6fed, #1f4b99); color: #fff !important;
+      box-shadow: 0 12px 28px rgba(47,111,237,.28);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255,255,255,.7); color: var(--ink) !important; border-color: var(--line);
+    }
+    .hero {
+      padding: 64px 0 28px;
+      display: grid; grid-template-columns: 1.3fr .9fr; gap: 28px; align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+      .nav-links .hide-sm { display: none; }
+    }
+    .hero-copy, .hero-panel {
+      background: rgba(255,255,255,.82);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(15,27,45,.06);
+    }
+    .hero-copy { padding: 40px 36px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; background: var(--soft);
+      color: var(--brand); font-size: .82rem; font-weight: 600; margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 10px; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.25; letter-spacing: -.02em;
+    }
+    .en-name { margin: 0 0 18px; color: var(--muted); font-size: 1.05rem; }
+    .lead { margin: 0 0 28px; color: #334155; font-size: 1.05rem; max-width: 38em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-panel {
+      padding: 28px; background:
+        linear-gradient(160deg, rgba(47,111,237,.12), transparent 40%),
+        linear-gradient(200deg, #0b1f3a, #1f4b99);
+      color: #fff; border: none;
+    }
+    .hero-panel h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    .hero-panel p { margin: 0 0 20px; color: rgba(255,255,255,.82); }
+    .stat-grid { display: grid; gap: 12px; }
+    .stat {
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .stat strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .stat span { color: rgba(255,255,255,.75); font-size: .9rem; }
+    section { padding: 18px 0 10px; }
+    .section-title { margin: 18px 0 14px; font-size: 1.35rem; }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 24px; box-shadow: 0 10px 30px rgba(15,27,45,.04); min-height: 100%;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .info-list { margin: 0; padding: 0; list-style: none; }
+    .info-list li {
+      display: grid; grid-template-columns: 120px 1fr; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid var(--line);
+    }
+    .info-list li:last-child { border-bottom: 0; }
+    .info-list strong { color: var(--muted); font-weight: 500; }
+    footer {
+      margin: 36px 0 48px; padding-top: 22px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: .92rem;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="#top">
+        <div class="mark">昭</div>
+        <div>
+          <strong>昭禾信息科技</strong>
+          <span>Zhaohe Information Technology</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#about">关于我们</a>
+        <a class="hide-sm" href="#product">产品</a>
+        <a class="hide-sm" href="#company">公司信息</a>
+        <a class="btn btn-primary" href="https://apps.apple.com/cn/app/id6793439180" rel="noopener">打开昭禾 App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">官方网站 · Official Website</div>
+        <h1>昭禾信息科技（泸州）有限公司</h1>
+        <p class="en-name">Zhaohe Information Technology (Luzhou) Co., Ltd.</p>
+        <p class="lead">我们专注健康与运动相关移动应用的研发与运营。旗下产品「昭禾」帮助用户记录饮食热量与营养、力量训练和体重变化，把每天的小进步变成看得见的长期进展。</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://apps.apple.com/cn/app/id6793439180" rel="noopener">在 App Store 查看「昭禾」</a>
+          <a class="btn btn-ghost" href="#company">查看公司信息</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <h2>产品亮点</h2>
+        <p>为认真训练与管理饮食的人准备的 iOS 应用。</p>
+        <div class="stat-grid">
+          <div class="stat"><strong>饮食记录</strong><span>热量、营养与每日目标一眼看清</span></div>
+          <div class="stat"><strong>力量训练</strong><span>记录动作、组数与长期进步</span></div>
+          <div class="stat"><strong>体重趋势</strong><span>把变化沉淀成可回顾的曲线</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="about">
+      <h2 class="section-title">关于我们</h2>
+      <div class="grid-3">
+        <article class="card">
+          <h3>独立打磨产品</h3>
+          <p>从真实使用场景出发，持续打磨饮食、训练与进度反馈体验，而不是堆砌用不起来的功能。</p>
+        </article>
+        <article class="card">
+          <h3>认真对待数据</h3>
+          <p>用户的饮食与训练记录属于个人隐私。我们重视数据安全与可纠正性，让记录既可信又可控。</p>
+        </article>
+        <article class="card">
+          <h3>长期陪伴进步</h3>
+          <p>关注「今天做到了什么」和「长期是否更好」，帮助用户把坚持变成可见的结果。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="product">
+      <h2 class="section-title">旗下产品</h2>
+      <div class="card">
+        <h3>昭禾</h3>
+        <p style="margin-bottom:16px;color:var(--muted);">已在中国区 App Store 上架的 iOS 应用，支持饮食热量与营养记录、力量训练跟踪和体重变化查看。</p>
+        <a class="btn btn-primary" href="https://apps.apple.com/cn/app/id6793439180" rel="noopener">前往 App Store</a>
+      </div>
+    </section>
+
+    <section id="company">
+      <h2 class="section-title">公司信息</h2>
+      <div class="card">
+        <ul class="info-list">
+          <li><strong>中文名称</strong><span>昭禾信息科技（泸州）有限公司</span></li>
+          <li><strong>English Name</strong><span>Zhaohe Information Technology (Luzhou) Co., Ltd.</span></li>
+          <li><strong>注册地</strong><span>中国 · 四川 · 泸州</span></li>
+          <li><strong>官方域名</strong><span>shineeeapp.com</span></li>
+          <li><strong>产品</strong><span>昭禾（iOS）</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 昭禾信息科技（泸州）有限公司</div>
+      <div>Zhaohe Information Technology (Luzhou) Co., Ltd.</div>
+    </footer>
+  </main>
+</body>
+</html>
