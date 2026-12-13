@@ -45,9 +45,17 @@ input[type=checkbox]{flex:none;accent-color:white;width:19px;height:19px;min-hei
 button:disabled{opacity:.5;cursor:default}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .fields label{align-content:space-between}
-.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel{overflow:clip;overflow-clip-margin:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .duel article{display:flex;flex-direction:column;gap:10px;padding-top:18px}
-.duel img{width:100%;aspect-ratio:3/4;max-height:60vh;object-fit:contain;background:#111}
+.duel img{
+  width:100%;aspect-ratio:3/4;max-height:60vh;object-fit:contain;background:#111;
+  touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transform:translateX(var(--drag,0px));transition:transform .3s cubic-bezier(.2,.85,.28,1.15)
+}
+.duel[data-choice] img{transition:none;cursor:grabbing}
+.swipe-hint{font-size:clamp(12px,1vw,14px);text-align:center;color:var(--muted);padding:5px 2px;border-block:1px solid var(--line);transition:background-color .12s,color .12s}
+.duel[data-choice="0"] article:first-child .swipe-hint,
+.duel[data-choice="1"] article:last-child .swipe-hint{background:white;color:black}
 .duel button{width:100%;padding-inline:8px;margin-top:auto}
 .board{padding:0;margin:0;list-style:none}
 .board li{display:grid;grid-template-columns:55px minmax(0,1fr) auto;gap:12px;border-bottom:1px solid var(--line);padding:14px 0;align-items:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
