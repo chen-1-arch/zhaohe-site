@@ -57,7 +57,7 @@ const routes = new Map([
   ['GET '+adultPath,[]], ['POST '+adultPath,[]],
   ['GET aesthetic/me/participation',[]], ['POST aesthetic/me/participation-consent',[]],
   ['POST aesthetic/me/photos/discard-unclaimed',[]],
-  ['GET aesthetic/leaderboard',['limit']], ['GET aesthetic/me/rank',['gender']],
+  ['GET aesthetic/leaderboard',['limit','gender']], ['GET aesthetic/me/rank',['gender']],
   ['GET aesthetic/feed/next',['timezoneOffsetMinutes']], ['GET aesthetic/photos/approved',['objectId']],
   ['POST aesthetic/matches/impression',[]], ['POST aesthetic/votes',[]],
   ...[...mainland].map(path => ['POST '+path,[]])
@@ -206,6 +206,7 @@ async function api(route, {method='GET',data,headers={},binary=false}={}) {
       [...params.keys()].some(key => !allowed.includes(key) || params.getAll(key).length !== 1)) {
     throw new ServiceError(400);
   }
+  if (params.has('gender') && !['male','female'].includes(params.get('gender'))) throw new ServiceError(400);
   if (path === 'aesthetic/photos/approved' &&
       !/^match-photo-v1:[A-Za-z0-9_-]+:(left|right):[01]$/.test(params.get('objectId') ?? '')) {
     throw new ServiceError(400);
@@ -253,7 +254,12 @@ async function api(route, {method='GET',data,headers={},binary=false}={}) {
 async function nullable(promise) {
   try { return await promise; } catch (error) { if (error.status === 404) return null; throw error; }
 }
+const duelView = $('duel');
+function photosReady() {
+  return !!match && reviewed.size === match.left.photoURLs.length + match.right.photoURLs.length;
+}
 function clearDuel() {
+  resetSwipe();
   match = null;
   reviewed.clear();
   $('duel').replaceChildren();
@@ -331,7 +337,8 @@ function render() {
   renderSend();
   $('logout').disabled = busy;
   for (const el of document.querySelectorAll('#attest button,#renew button,#submit button,#retry button,#market')) el.disabled = busy;
-  for (const el of $('duel').querySelectorAll('button')) el.disabled = busy || reviewed.size !== match?.left.photoURLs.length + match?.right.photoURLs.length;
+  const canVote = !busy && photosReady();
+  for (const el of duelView.querySelectorAll('button')) el.disabled = !canVote;
   updateNotice();
   const pendingRead = !synced && busy;
   const loading = pendingRead ? say('正在同步…','Syncing…') : say('尚未同步','Not synced yet');
@@ -388,9 +395,14 @@ async function duel() {
     ));
     for (const [index,side] of sides.entries()) {
       const card = document.createElement('article');
+      const hint = document.createElement('span');
+      hint.className = 'swipe-hint';
+      hint.textContent = swipeHint(index);
+      card.append(hint);
       for (const ref of side.photoURLs) {
         const photo = photos.shift();
         const img = new Image();
+        img.draggable = false;
         img.alt = index ? say('右侧参赛照片','Right-side entry photo') : say('左侧参赛照片','Left-side entry photo');
         img.src = URL.createObjectURL(photo);
         matchURLs.push(img.src);
@@ -412,22 +424,31 @@ async function duel() {
     $('duel').replaceChildren(...cards);
   } catch (error) { clearDuel(); throw error; }
 }
-async function refresh() {
-  if (!token) return;
-  const results = await Promise.allSettled([
-    api(adultPath),
-    api('aesthetic/me/participation').then(value => value.participant).catch(error => {
-      if (error.detail !== 'participation-missing') throw error;
-      return null;
-    }),
-    api('aesthetic/leaderboard?limit=25').then(value => value.items.filter(item => item.rank != null))
-  ]);
+// Let both reads finish so a session expiry takes precedence over other errors.
+async function readPair(first, second) {
+  const results = await Promise.allSettled([first,second]);
   const expired = results.find(result => result.status === 'rejected' && result.reason.status === 401);
   if (expired) throw expired.reason;
   const failed = results.find(result => result.status === 'rejected');
   if (failed) throw failed.reason;
-  const [attestation,entry,standings] = results.map(result => result.value);
-  const position = entry?.gender ? await nullable(api(query('aesthetic/me/rank',{gender:entry.gender}))) : null;
+  return results.map(result => result.value);
+}
+async function refresh() {
+  if (!token) return;
+  const [attestation,entry] = await readPair(
+    api(adultPath),
+    api('aesthetic/me/participation').then(value => value.participant).catch(error => {
+      if (error.detail !== 'participation-missing') throw error;
+      return null;
+    })
+  );
+  const gender = entry?.gender;
+  const scope = gender == null ? {limit:30} : {limit:30,gender};
+  const [board,position] = await readPair(
+    api(query('aesthetic/leaderboard',scope)),
+    gender == null ? null : nullable(api(query('aesthetic/me/rank',{gender})))
+  );
+  const standings = board.items.filter(item => item.rank != null);
   adult = attestation;
   participant = entry;
   rows = standings;
@@ -655,11 +676,12 @@ $('logout').addEventListener('click', () => run(signOut));
 $('market').addEventListener('change', () => { $('submit').reset(); $('retry').reset();
   delete $('submit').dataset.participant;
   render(); });
-$('duel').addEventListener('click', event => {
-  const index = event.target.dataset.vote;
-  if (index === undefined || !match || event.target.disabled) return;
+function vote(index) {
+  if (busy || !photosReady()) return;
+  const selectedMatch = match;
   void run(async () => {
-    if (!match || Date.now() >= expires) { clearDuel(); await refresh(); return; }
+    if (match !== selectedMatch) return;
+    if (Date.now() >= expires) { clearDuel(); await refresh(); return; }
     const winner = index === '0' ? match.left : match.right;
     const loser = index === '0' ? match.right : match.left;
     try {
@@ -672,7 +694,60 @@ $('duel').addEventListener('click', event => {
     msg('投票已记录。','Vote recorded.');
     await refresh();
   });
+}
+duelView.addEventListener('click', event => {
+  const button = event.target.closest('button[data-vote]');
+  if (button && !button.disabled) vote(button.dataset.vote);
 });
+
+function swipeHint(index) {
+  return index === 0 ? say('右滑 · 选择左侧','Swipe right · Choose left') :
+    say('左滑 · 选择右侧','Swipe left · Choose right');
+}
+
+// Match the app's physical directions regardless of which photo the drag starts on.
+const swipeThreshold = 96;
+let swipe;
+function resetSwipe() {
+  if (!swipe) return;
+  const {id} = swipe;
+  swipe = null;
+  if (duelView.hasPointerCapture(id)) duelView.releasePointerCapture(id);
+  duelView.style.removeProperty('--drag');
+  delete duelView.dataset.choice;
+}
+duelView.addEventListener('pointerdown', event => {
+  if (swipe) { resetSwipe(); return; }
+  if (!event.isPrimary || event.button !== 0 || !event.target.matches('img') || busy || !photosReady()) return;
+  duelView.setPointerCapture(event.pointerId);
+  swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, horizontal:false};
+});
+function trackSwipe(event) {
+  if (swipe?.id !== event.pointerId) return;
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  const horizontal = Math.abs(dx) > 1.5 * Math.abs(dy);
+  if (!swipe.horizontal && Math.max(Math.abs(dx),Math.abs(dy)) >= 8) {
+    if (!horizontal) { resetSwipe(); return; }
+    swipe.horizontal = true;
+  }
+  if (event.type === 'pointerup') {
+    const commit = swipe.horizontal && horizontal && Math.abs(dx) >= swipeThreshold;
+    resetSwipe();
+    if (commit) vote(dx > 0 ? '0' : '1');
+  } else if (swipe.horizontal) {
+    duelView.style.setProperty('--drag',dx+'px');
+    duelView.dataset.choice = horizontal && Math.abs(dx) >= swipeThreshold ? (dx > 0 ? '0' : '1') : '';
+  }
+}
+duelView.addEventListener('pointermove',trackSwipe);
+duelView.addEventListener('pointerup',trackSwipe);
+for (const type of ['pointercancel','lostpointercapture']) {
+  duelView.addEventListener(type,event => { if (event.pointerId === swipe?.id) resetSwipe(); });
+}
+window.addEventListener('blur',resetSwipe);
+document.addEventListener('visibilitychange',resetSwipe);
+
 $('language').addEventListener('click', () => {
   lang = lang === 'en' ? 'zh-Hans' : 'en';
   document.documentElement.lang = lang;
@@ -681,6 +756,7 @@ $('language').addEventListener('click', () => {
   document.querySelector('.down').setAttribute('aria-label',tr('enter'));
   $('language').textContent = lang === 'en' ? '简体中文' : 'English';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = tr(el.dataset.t);
+  duelView.querySelectorAll('.swipe-hint').forEach((hint,index) => { hint.textContent = swipeHint(index); });
   for (const img of $('duel').querySelectorAll('img')) img.alt = img.closest('article') === $('duel').firstChild ? say('左侧参赛照片','Left-side entry photo') : say('右侧参赛照片','Right-side entry photo');
   for (const el of $('duel').querySelectorAll('button')) el.textContent = el.dataset.vote === '0' ? say('投左侧','Vote left') : say('投右侧','Vote right');
   render();
