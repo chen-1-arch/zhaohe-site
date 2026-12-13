@@ -338,7 +338,8 @@ function render() {
   $('logout').disabled = busy;
   for (const el of document.querySelectorAll('#attest button,#renew button,#submit button,#retry button,#market')) el.disabled = busy;
   const canVote = !busy && photosReady();
-  for (const el of duelView.querySelectorAll('button')) el.disabled = !canVote;
+  for (const el of duelView.querySelectorAll('.vote-action')) el.disabled = !canVote;
+  for (const el of duelView.querySelectorAll('.next-photo')) el.disabled = busy;
   updateNotice();
   const pendingRead = !synced && busy;
   const loading = pendingRead ? say('正在同步…','Syncing…') : say('尚未同步','Not synced yet');
@@ -360,7 +361,8 @@ function render() {
   $('board-state').textContent = !token ? say('登录后查看最新全球排名。','Sign in to see the latest worldwide standings.') : !synced ? loading : rows.length ? '' : say('暂无已公布名次','No published standings yet');
   $('duel-state').textContent = !token ? say('登录后可为匿名对局投票，无需上传照片。','Sign in to judge anonymous duels without submitting photos.') : !adult ? loading : !verified ? say('请先确认年龄。','Confirm your age first.') :
     duelUnavailable ? say('暂时无法载入对局，稍后自动重试。','Duels unavailable. Retrying shortly.') :
-    match ? say('请查看双方照片后投票。','Review the photos on both sides before voting.') : say('暂时没有可评审的对局。','No duel is available right now.');
+    match && !photosReady() ? say('轻点切换照片，查看双方全部照片后再投票。','Tap to see all photos on both sides before voting.') :
+    match ? '' : say('暂时没有可评审的对局。','No duel is available right now.');
   renderBoard();
   cards.forEach((card,i) => {
     resizing.get(card)?.cancel();
@@ -387,41 +389,42 @@ async function duel() {
   if (sides.some(side => !side.photoURLs?.length || side.photoURLs.length > 2 ||
       side.photoURLs.some(ref => !ref.startsWith('match-photo-v1:')))) throw new Error('Unexpected photo contract');
   if (!Number.isFinite(next.expiresAt) || !Number.isFinite(feed.serverNow)) throw new Error('Invalid duel expiry');
-  const cards = [];
+  const pair = document.createElement('div');
+  pair.className = 'duel-pair';
   try {
     const refs = sides.flatMap(side => side.photoURLs);
     const photos = await Promise.all(refs.map(objectId =>
       api(query('aesthetic/photos/approved',{objectId}),{binary:true})
     ));
     for (const [index,side] of sides.entries()) {
-      const card = document.createElement('article');
-      const hint = document.createElement('span');
-      hint.className = 'swipe-hint';
-      hint.textContent = swipeHint(index);
-      card.append(hint);
-      for (const ref of side.photoURLs) {
+      const panel = $('duel-panel').content.firstElementChild.cloneNode(true);
+      panel.querySelector('.vote-action').dataset.vote = index;
+      panel.querySelector('.next-photo').hidden = side.photoURLs.length < 2;
+      for (const i of side.photoURLs.keys()) {
         const photo = photos.shift();
         const img = new Image();
         img.draggable = false;
-        img.alt = index ? say('右侧参赛照片','Right-side entry photo') : say('左侧参赛照片','Left-side entry photo');
+        img.hidden = i !== 0;
         img.src = URL.createObjectURL(photo);
         matchURLs.push(img.src);
         await img.decode();
-        card.append(img);
-        reviewed.add(ref);
+        panel.append(img);
       }
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'primary';
-      button.dataset.vote = index;
-      button.textContent = index ? say('投右侧','Vote right') : say('投左侧','Vote left');
-      card.append(button);
-      cards.push(card);
+      pair.append(panel);
     }
     await api('aesthetic/matches/impression',{method:'POST',data:{matchId:next.matchId}});
     match = next;
     expires = Date.now() + Math.max(0,next.expiresAt - feed.serverNow)*1000;
-    $('duel').replaceChildren(...cards);
+    const details = document.createElement('div');
+    details.className = 'duel-details';
+    const note = document.createElement('p');
+    note.className = 'duel-note';
+    const card = document.createElement('div');
+    card.className = 'duel-card';
+    card.append(pair,details,note);
+    duelView.replaceChildren(card);
+    for (const side of sides) reviewed.add(side.photoURLs[0]);
+    localizeDuel();
   } catch (error) { clearDuel(); throw error; }
 }
 // Let both reads finish so a session expiry takes precedence over other errors.
@@ -676,6 +679,7 @@ $('logout').addEventListener('click', () => run(signOut));
 $('market').addEventListener('change', () => { $('submit').reset(); $('retry').reset();
   delete $('submit').dataset.participant;
   render(); });
+
 function vote(index) {
   if (busy || !photosReady()) return;
   const selectedMatch = match;
@@ -695,14 +699,107 @@ function vote(index) {
     await refresh();
   });
 }
-duelView.addEventListener('click', event => {
-  const button = event.target.closest('button[data-vote]');
-  if (button && !button.disabled) vote(button.dataset.vote);
+
+const detailIcons = {
+  contestant:'M3 4h18v16H3z M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M6 19c0-6 12-6 12 0',
+  age:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
+  height:'M2 16 16 2l6 6L8 22z M6 12l3 3 M10 8l3 3 M14 4l3 3',
+  weight:'M5 3h14q3 0 3 3v12q0 3-3 3H5q-3 0-3-3V6q0-3 3-3 M6 9q6-5 12 0 M12 12l3-4',
+  strength:'M2 10v4 M5 7v10 M8 5v14 M8 12h8 M16 5v14 M19 7v10 M22 10v4',
+  measurement:'M3 7h18v10H3z M7 7v5 M12 7v3 M17 7v5'
+};
+function detailRow(icon,text) {
+  const row = document.createElement(icon === 'contestant' ? 'h3' : 'li');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path = document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d',detailIcons[icon]);
+  svg.append(path);
+  row.append(svg,text);
+  return row;
+}
+
+function contestantDetails(side,index) {
+  const column = document.createElement('section');
+  const list = document.createElement('ul');
+  const name = index === 0 ? say('左侧选手','Left contestant') : say('右侧选手','Right contestant');
+  column.append(detailRow('contestant',name),list);
+  if (Number.isFinite(side.age)) list.append(detailRow('age',side.age+say(' 岁',' yrs')));
+  if (Number.isFinite(side.heightCM)) list.append(detailRow('height',side.heightCM+' cm'));
+  if (Number.isFinite(side.weightKG)) list.append(detailRow('weight',side.weightKG+' kg'));
+
+  // Only the seven metrics shown by the app, with separate, explicit privacy flags.
+  function addMetrics(icon,metrics,labels) {
+    if (!Array.isArray(metrics)) return;
+    for (const [zh,en,alias] of labels) {
+      const metric = metrics.find(item => item?.title === zh || (alias && item?.title === alias));
+      const value = typeof metric?.value === 'string' ? metric.value.trim() : '';
+      if (value) list.append(detailRow(icon,say(zh,en)+' '+value));
+    }
+  }
+  if (side.showsStrengthsOnProfile === true) addMetrics('strength',side.strengths,[
+    ['卧推','Bench press'],['深蹲','Squat'],['硬拉','Deadlift']
+  ]);
+  if (side.showsMeasurementsOnProfile === true) addMetrics('measurement',side.measurements,[
+    ['胸围','Chest'],['腰围','Waist'],['臀围','Hips'],['上臂围','Upper arm','臂围']
+  ]);
+  return column;
+}
+
+const dragLabel = index => index === 0 ? say('向右拖','Drag right') : say('向左拖','Drag left');
+const chooseLabel = index => index === 0 ? say('选择左边','Choose left') : say('选择右边','Choose right');
+
+function localizeDuel() {
+  duelView.querySelectorAll('.candidate').forEach((panel,index) => {
+    panel.querySelector('.swipe-hint').textContent = dragLabel(index);
+    panel.querySelector('.vote-action').textContent = chooseLabel(index);
+    const next = panel.querySelector('.next-photo');
+    next.setAttribute('aria-label',index === 0 ? say('查看左侧下一张照片','Next left photo') : say('查看右侧下一张照片','Next right photo'));
+    const images = panel.querySelectorAll('img');
+    images.forEach((img,i) => {
+      img.alt = index === 0 ? say('左侧参赛照片','Left entry photo') : say('右侧参赛照片','Right entry photo');
+      if (!img.hidden) next.textContent = (i+1)+' / '+images.length;
+    });
+  });
+  duelView.querySelector('.duel-details').replaceChildren(...[match.left,match.right].map(contestantDetails));
+  duelView.querySelector('.duel-note').textContent = say('只按训练成果评审 · 不评价长相或个人价值',
+    'Judge training results only · Never judge looks or personal worth');
+}
+
+// Decoding an alternate photo is not proof that it has been presented.
+function nextPhoto(panel) {
+  const images = panel.querySelectorAll('img');
+  if (busy || !match || images.length < 2) return;
+  const side = panel === panel.parentElement.firstElementChild ? match.left : match.right;
+  const index = images[0].hidden ? 0 : 1;
+  images.forEach((img,i) => { img.hidden = i !== index; });
+  panel.querySelector('.next-photo').textContent = (index+1)+' / '+images.length;
+  reviewed.add(side.photoURLs[index]);
+  render();
+}
+
+duelView.addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled || swipe) return;
+  if (button.classList.contains('next-photo')) nextPhoto(button.closest('.candidate'));
+  else if (button.matches('.vote-action')) vote(button.dataset.vote);
 });
 
-function swipeHint(index) {
-  return index === 0 ? say('右滑 · 选择左侧','Swipe right · Choose left') :
-    say('左滑 · 选择右侧','Swipe left · Choose right');
+function showPreference(choice,confirmed) {
+  const key = choice === null ? '' : String(choice);
+  if ((duelView.dataset.choice ?? '') === key && duelView.hasAttribute('data-confirm') === confirmed) return;
+  if (key) duelView.dataset.choice = key;
+  else delete duelView.dataset.choice;
+  duelView.toggleAttribute('data-confirm',confirmed);
+  duelView.querySelectorAll('.candidate').forEach((panel,index) => {
+    const selected = index === choice;
+    panel.classList.toggle('selected',selected);
+    panel.querySelector('.swipe-hint').textContent = selected && confirmed ? chooseLabel(index) : dragLabel(index);
+    const badge = panel.querySelector('.vote-badge');
+    badge.hidden = !selected;
+    if (selected) badge.textContent = confirmed ? say('松手确认','Release to confirm') : say('训练成果更强','Stronger training result');
+  });
 }
 
 // Match the app's physical directions regardless of which photo the drag starts on.
@@ -714,13 +811,14 @@ function resetSwipe() {
   swipe = null;
   if (duelView.hasPointerCapture(id)) duelView.releasePointerCapture(id);
   duelView.style.removeProperty('--drag');
-  delete duelView.dataset.choice;
+  duelView.style.removeProperty('--badge-top');
+  showPreference(null,false);
 }
 duelView.addEventListener('pointerdown', event => {
   if (swipe) { resetSwipe(); return; }
-  if (!event.isPrimary || event.button !== 0 || !event.target.matches('img') || busy || !photosReady()) return;
+  if (!event.isPrimary || event.button !== 0 || !event.target.matches('.candidate img') || busy || !match) return;
   duelView.setPointerCapture(event.pointerId);
-  swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, horizontal:false};
+  swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, horizontal:false, panel:event.target.closest('.candidate')};
 });
 function trackSwipe(event) {
   if (swipe?.id !== event.pointerId) return;
@@ -728,16 +826,22 @@ function trackSwipe(event) {
   const dy = event.clientY - swipe.y;
   const horizontal = Math.abs(dx) > 1.5 * Math.abs(dy);
   if (!swipe.horizontal && Math.max(Math.abs(dx),Math.abs(dy)) >= 8) {
-    if (!horizontal) { resetSwipe(); return; }
+    if (!horizontal || !photosReady()) { resetSwipe(); return; }
     swipe.horizontal = true;
+    // Keep the outer corner badge below the sticky sync bar on a partially scrolled card.
+    const top = swipe.panel.getBoundingClientRect().top;
+    const bar = $('sync').parentElement.getBoundingClientRect();
+    duelView.style.setProperty('--badge-top',Math.max(0,bar.bottom-top)+18+'px');
   }
   if (event.type === 'pointerup') {
     const commit = swipe.horizontal && horizontal && Math.abs(dx) >= swipeThreshold;
+    const {horizontal:dragged,panel} = swipe;
     resetSwipe();
     if (commit) vote(dx > 0 ? '0' : '1');
+    else if (!dragged) nextPhoto(panel);
   } else if (swipe.horizontal) {
     duelView.style.setProperty('--drag',dx+'px');
-    duelView.dataset.choice = horizontal && Math.abs(dx) >= swipeThreshold ? (dx > 0 ? '0' : '1') : '';
+    showPreference(horizontal ? (dx > 0 ? 0 : 1) : null, horizontal && Math.abs(dx) >= swipeThreshold);
   }
 }
 duelView.addEventListener('pointermove',trackSwipe);
@@ -756,9 +860,8 @@ $('language').addEventListener('click', () => {
   document.querySelector('.down').setAttribute('aria-label',tr('enter'));
   $('language').textContent = lang === 'en' ? '简体中文' : 'English';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = tr(el.dataset.t);
-  duelView.querySelectorAll('.swipe-hint').forEach((hint,index) => { hint.textContent = swipeHint(index); });
-  for (const img of $('duel').querySelectorAll('img')) img.alt = img.closest('article') === $('duel').firstChild ? say('左侧参赛照片','Left-side entry photo') : say('右侧参赛照片','Right-side entry photo');
-  for (const el of $('duel').querySelectorAll('button')) el.textContent = el.dataset.vote === '0' ? say('投左侧','Vote left') : say('投右侧','Vote right');
+  resetSwipe();
+  if (match) localizeDuel();
   render();
 });
 function poll() {
