@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://calorie-tracker-prod-d9acbac40c3.api.tcloudbasegateway.com https://6361-calorie-tracker-prod-d9acbac40c3-1431402082.cos.ap-shanghai.myqcloud.com; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#000000">
 <title>昭禾排位 · Shineee Ranking</title>
 <link rel="stylesheet" href="/site.css">
@@ -13,7 +15,7 @@
 <body>
 <header>
   <nav>
-    <a class="brand" href="/"><img src="/shineee.svg" alt="Shineee"><span>昭禾</span></a>
+    <a class="brand" href="/"><img src="/shineee.svg" width="189" height="22" alt="Shineee"><span>昭禾</span></a>
     <button class="menu" type="button" aria-label="菜单" aria-controls="links" aria-expanded="false"></button>
     <div id="links">
       <div class="group">
@@ -52,7 +54,7 @@
 </header>
 <main id="top">
   <section class="scene orbit">
-    <img class="photo" src="/orbit.webp" alt="" fetchpriority="high">
+    <img class="photo" src="/orbit.webp" width="1672" height="941" alt="" fetchpriority="high">
     <div class="wrap copy">
       <h1 data-t="title">全球排位</h1>
       <p data-t="subtitle">Shineee Global Ranking</p>
@@ -61,9 +63,9 @@
     <a class="down" href="#arena" aria-label="进入排位"></a>
   </section>
   <div class="wrap" id="arena">
-  <div class="status">
-    <span data-t="preview">未发布预览</span>
+  <div class="status" data-state="checking">
     <p id="notice" role="status" data-t="connecting">正在检查连接…</p>
+    <button id="reconnect" class="outline" type="button" data-t="reconnect" hidden>重试</button>
     <small id="sync"></small>
   </div>
   <div class="layout">

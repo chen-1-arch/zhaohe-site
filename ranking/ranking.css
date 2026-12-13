@@ -1,7 +1,10 @@
 .status,.heading,.rank,.tabs,.code,.check{display:flex;align-items:center}
 .status{gap:20px;padding:20px 0;border-block:1px solid var(--line);font-size:14px}
-.status span{color:white;font-weight:600;flex-shrink:0}
-.status p{overflow-wrap:anywhere}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:white;flex:none;transition:opacity .2s}
+.status[data-state=checking]:before{opacity:.45}
+.status[data-state=offline]:before{background:transparent;border:1px solid white}
+.status p{overflow-wrap:anywhere;min-height:1.6em;color:white}
+#reconnect{min-height:36px;height:auto;padding:8px 14px;flex:none}
 #sync{margin-left:auto;white-space:nowrap;color:var(--muted)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:7%;margin:48px 0 96px}
 .column{min-width:0}
@@ -14,9 +17,15 @@ h2:before{display:inline-block;font:500 12px monospace;letter-spacing:.1em;color
 #entry h2:before{content:'02'}
 #judging h2:before{content:'03'}
 #standings h2:before{content:'04'}
-.tabs{border-bottom:1px solid var(--line);margin:14px 0 18px;gap:24px}
-.tabs button{padding:12px 0;color:var(--muted);border-bottom:2px solid transparent;font-size:15px}
-.tabs [aria-pressed=true]{color:white;border-color:white}
+.tabs{position:relative;isolation:isolate;margin:22px 0;padding:4px;background:#151515;border:1px solid #ffffff25;border-radius:32px}
+.tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);z-index:-1;border-radius:inherit;background:white;transition:translate .27s cubic-bezier(.2,.82,.2,1)}
+.tabs:has(#signup-tab[aria-pressed=true]):before{translate:100% 0}
+.tabs button{flex:1;min-height:42px;color:#ccc;font-size:15px;border-radius:inherit}
+.tabs [aria-pressed=true]{color:black}
+@supports not selector(:has(*)){
+  .tabs:before{display:none}
+  .tabs [aria-pressed=true]{background:white}
+}
 .card p{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
 #logout{min-height:44px;color:var(--muted);font-size:14px}
 .rank{margin-top:18px;gap:20px}
@@ -38,22 +47,32 @@ button:disabled{opacity:.5;cursor:default}
 .fields label{align-content:space-between}
 .duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .duel article{display:flex;flex-direction:column;gap:10px;padding-top:18px}
-.duel img{width:100%;max-height:60vh;object-fit:contain;background:#111}
+.duel img{width:100%;aspect-ratio:3/4;max-height:60vh;object-fit:contain;background:#111}
 .duel button{width:100%;padding-inline:8px;margin-top:auto}
 .board{padding:0;margin:0;list-style:none}
-.board li{display:grid;grid-template-columns:55px 1fr auto;gap:12px;border-bottom:1px solid var(--line);padding:14px 0;align-items:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.board li{display:grid;grid-template-columns:55px minmax(0,1fr) auto;gap:12px;border-bottom:1px solid var(--line);padding:14px 0;align-items:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.board li span:nth-child(2){white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .board li span:first-child{color:var(--muted)}
 .board li:nth-child(-n+3) span:first-child{color:white}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%}}
 @media(max-width:720px){
-  .status{align-items:baseline;gap:4px 14px;flex-wrap:wrap;font-size:13px;padding:14px 0}
-  .status p{flex:1 1 58%}
+  .status{align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13px;padding:14px 0}
+  .status p{flex:1 1 58%;min-height:3.2em;align-content:center}
+  #sync:empty{display:none}
   .layout{display:block;margin:32px 0 64px}
   .column+.column{margin-top:36px;padding-top:32px;border-top:1px solid var(--line)}
 }
-.status{position:sticky;top:0;z-index:2;background:#000000f7}
+.status{position:sticky;top:0;z-index:2;background:#000000f7;transition:top .28s ease-out}
+header:not(.away) + main .status{top:var(--nav)}
+body:has(#arena) header:not(.away){background:linear-gradient(black,#000b 70%,transparent)}
 @media(max-width:370px){.code button{padding-inline:8px}}
-#judging,#standings{scroll-margin-top:100px}
+#judging,#standings{scroll-margin-top:calc(var(--nav) + 110px)}
 #arena{min-height:90svh}
 #arena .primary{min-height:46px}
-#entry,#account{scroll-margin-top:110px}
+#entry,#account{scroll-margin-top:calc(var(--nav) + 110px)}
+
+#board-state:empty{display:none}
+#standings{min-height:200px}
+#arena input:focus,#arena select:focus{border-color:white;background:#181818}
+#login,#register,#own,#adult,#renew,#enrollment,#submit,#retry,.duel article{animation:unfold .22s ease-out}
+@keyframes unfold{from{opacity:.3;translate:0 5px}}
