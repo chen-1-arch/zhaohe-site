@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 189 22" fill="#fff">
+  <title>Shineee</title>
+  <g transform="translate(5 0) skewX(-13)">
+    <path d="M26 0H6C2 0 0 2 0 6v2c0 4 2 5 6 5h13v4H0v5h20c4 0 6-2 6-6v-2c0-4-2-5-6-5H7V5h19zM31 0h7v8h12V0h7v22h-7v-9H38v9h-7zM63 0h7v22h-7zM76 22V0h7l14 13V0h7v22h-7L83 9v13z"/>
+    <path id="e" d="M110 0h22v5h-22zm0 8h20v5h-13v4h15v5h-22z"/>
+    <use href="#e" x="26"/><use href="#e" x="52"/>
+  </g>
+</svg>
