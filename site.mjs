@@ -91,7 +91,7 @@ window.addEventListener('scroll',() => {
   const y = Math.max(0,window.scrollY);
   if (menuOpen() || (Math.abs(y-last) < 5 && y > 0)) return;
   const hide = y > header.offsetHeight && y > last;
-  if (hide) {
+  if (hide && !header.classList.contains('away')) {
     expand(null);
     if (header.contains(document.activeElement)) document.activeElement.blur();
   }
@@ -107,7 +107,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
       target.classList.replace('waiting','entered');
       observer.unobserve(target);
     }
-  });
+  }, {rootMargin:'0px 0px 8% 0px'});
   for (const el of document.querySelectorAll('.scene,.reveal')) {
     el.classList.add('waiting');
     observer.observe(el);

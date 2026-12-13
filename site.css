@@ -6,7 +6,9 @@ p,h1,h2{margin:0}
 p{color:#d1d1d5}
 a,button{color:inherit;cursor:pointer;text-decoration:none}
 button{font:inherit;padding:0;background:none;border:0;letter-spacing:inherit;text-transform:inherit}
-a,button,input,select{transition:background .2s,color .2s,border-color .2s}
+a,button,input,select{transition:background-color .18s,color .18s,border-color .18s,opacity .16s,scale .2s cubic-bezier(.2,.8,.2,1)}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:active,button:enabled:active{opacity:.78;scale:.966;transition-duration:65ms}
 :focus-visible{outline:2px solid white;outline-offset:4px}
 .wrap{width:min(91.6%,2000px);margin-inline:auto}
 
@@ -16,7 +18,7 @@ header.away:not(:focus-within){opacity:0;pointer-events:none}
 nav,#links,.brand,.primary,.outline,footer,.day button,.day a{display:flex;align-items:center}
 nav{height:var(--nav);width:min(94.4%,2080px);margin:auto;gap:clamp(30px,3.5vw,90px);font-size:clamp(12px,.91vw,18px);font-weight:500;letter-spacing:.085em;text-transform:uppercase}
 .brand{gap:13px;flex:none}
-.brand img{width:clamp(118px,10.1vw,202px)}
+.brand img{height:auto;width:clamp(118px,10.1vw,202px)}
 .brand span{border-left:1px solid #ffffff50;padding-left:13px;font-size:1.14em;line-height:1.1;letter-spacing:.12em}
 #links{flex:1;gap:clamp(20px,2.6vw,60px);color:#cbccd2;white-space:nowrap}
 #links a:hover,#links button:hover,#links button[aria-expanded=true],footer a:hover{color:white}
@@ -41,11 +43,10 @@ header.expanded:before{content:"";position:absolute;inset:0 0 auto;height:310px;
 
 /* Primary actions stay light on hover. */
 .primary,.outline{display:inline-flex;justify-content:center;gap:12px;font-size:14px;font-weight:400;line-height:1.2}
-.primary{height:42px;padding:0 16px 0 18px;border:0;border-radius:2px;background:white;color:black;transition:background-color .32s}
+.primary{height:42px;padding:0 16px 0 18px;border:0;border-radius:2px;background:white;color:black}
 .primary:not(:disabled):hover{background:rgba(255,255,255,.82);color:black}
 .primary:not(:disabled):hover .arrow{transform:translateX(4px)}
-.primary:active,.outline:active{transform:none}
-.outline{height:50px;padding:0 20px;text-transform:uppercase;letter-spacing:.07em;font-size:13px;border:1px solid #ffffff59;border-radius:4px;color:white;background:#0008;transition:background-color .4s,color .4s}
+.outline{height:50px;padding:0 20px;text-transform:uppercase;letter-spacing:.07em;font-size:13px;border:1px solid #ffffff59;border-radius:4px;color:white;background:#0008}
 .outline:not(:disabled):hover{background:#f0f0f8;color:black}
 button:disabled{opacity:.46;cursor:default;pointer-events:none}
 .arrow{display:inline-block;width:.85em;height:1.4px;background:currentColor;position:relative;transition:transform .32s}
@@ -84,10 +85,10 @@ footer span{margin-left:auto;color:#aaa}
 /* Hide only after JS has installed the observer. */
 @media(prefers-reduced-motion:no-preference){
   .waiting :is(.photo,.planet,.copy),.waiting.reveal{opacity:0}
-  .entered :is(.photo,.planet){animation:develop .7s ease-out both}
-  .entered :is(h1,h2,p),.entered.reveal{animation:rise .64s .04s ease-out both}
-  .entered p{animation-delay:.1s}
-  .entered :is(.primary,.outline){animation:appear .6s .18s ease-out both}
+  .entered :is(.photo,.planet){animation:develop .65s ease-out backwards}
+  .scene.entered :is(h1,h2,p),.entered.reveal{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .scene.entered p{animation-delay:.1s}
+  .scene.entered :is(.primary,.outline){animation:rise .42s .12s ease-out backwards}
 }
 @keyframes develop{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:scale(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -108,7 +109,7 @@ footer span{margin-left:auto;color:#aaa}
 @media(max-width:1060px){
   :root{--nav:68px}
   nav{justify-content:space-between;width:92%}
-  .brand img{width:clamp(132px,35vw,160px)}
+  .brand img{height:auto;width:clamp(132px,35vw,160px)}
   .menu{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px}
   .menu:before,.menu:after{content:"";grid-area:1/1;width:24px;height:1.5px;background:currentColor;transition:transform .3s;transform:translateY(-4px)}
   .menu:after{transform:translateY(4px)}
@@ -149,5 +150,6 @@ footer span{margin-left:auto;color:#aaa}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
+  a:active,button:enabled:active{scale:none}
   *,*:after,*:before{transition:none!important;animation:none!important}
 }
