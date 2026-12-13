@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>昭禾排位 · Shineee Ranking</title>
+<link rel="stylesheet" href="/site.css">
+<script type="module" src="/site.mjs"></script>
+<link rel="stylesheet" href="./ranking.css">
+<script type="module" src="./ranking.mjs"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="/"><img src="/shineee.svg" alt="Shineee"><span>昭禾</span></a>
+    <button class="menu" type="button" aria-label="菜单" aria-controls="links" aria-expanded="false"></button>
+    <div id="links">
+      <div class="group">
+        <button type="button" aria-expanded="false" aria-controls="products" data-t="features">产品功能</button>
+        <div class="children" id="products" hidden>
+          <a href="/#features" data-t="nutrition">饮食与营养</a>
+          <a href="/#strength" data-t="strength">力量训练</a>
+          <a href="/#trends" data-t="trends">身体趋势</a>
+        </div>
+      </div>
+      <div class="group">
+        <button type="button" aria-expanded="false" aria-controls="competition" data-t="ranking">全球排位</button>
+        <div class="children" id="competition" hidden>
+          <a href="#top" data-t="overview">排位概览</a>
+          <a href="#entry" data-t="join">参赛与审核</a>
+          <a href="#arena" data-t="account">昭禾账号</a>
+        </div>
+      </div>
+      <a href="#judging" data-t="duelLink">评审对局</a>
+      <a href="#standings" data-t="leaderboard">排行榜</a>
+      <a href="#arena" data-t="accountLink">昭禾账号</a>
+      <a href="https://apps.apple.com/cn/app/id6793439180">App Store</a>
+      <button id="language" type="button">English</button>
+      <div class="group day">
+        <button type="button" aria-expanded="false" aria-controls="shortcuts">
+          <span data-t="today">今日剩余</span><time class="count" role="timer" aria-live="off"></time>
+        </button>
+        <div class="children" id="shortcuts" hidden>
+          <a href="/#features"><img src="/nutrition.webp" alt=""><span data-t="nutrition">饮食与营养</span><i class="arrow"></i></a>
+          <a href="/#strength"><img src="/strength.webp" alt=""><span data-t="strength">力量训练</span><i class="arrow"></i></a>
+          <a href="#top"><img src="/earth.webp" alt=""><span data-t="ranking">全球排位</span><i class="arrow"></i></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="top">
+  <section class="scene orbit">
+    <img class="photo" src="/orbit.webp" alt="" fetchpriority="high">
+    <div class="wrap copy">
+      <h1 data-t="title">全球排位</h1>
+      <p data-t="subtitle">Shineee Global Ranking</p>
+      <a class="outline" href="#arena"><span data-t="enter">进入排位</span> <i class="arrow"></i></a>
+    </div>
+    <a class="down" href="#arena" aria-label="进入排位"></a>
+  </section>
+  <div class="wrap" id="arena">
+  <div class="status">
+    <span data-t="preview">未发布预览</span>
+    <p id="notice" role="status" data-t="connecting">正在检查连接…</p>
+    <small id="sync"></small>
+  </div>
+  <div class="layout">
+    <div class="column reveal">
+      <section class="card" id="account">
+        <div class="heading"><h2 data-t="account">昭禾账号</h2><button id="logout" data-t="signOut" hidden>退出登录</button></div>
+        <div id="account-forms">
+          <div class="tabs">
+            <button type="button" id="signin-tab" aria-pressed="true" data-t="loginTab">邮箱登录</button>
+            <button type="button" id="signup-tab" aria-pressed="false" data-t="signupTab">邮箱注册</button>
+          </div>
+          <form method="post" id="login">
+            <label><span data-t="email">邮箱</span><input name="username" type="email" placeholder="name@example.com" autocomplete="username" required></label>
+            <label><span data-t="password">密码</span><input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="primary" data-t="signIn" disabled>登录</button>
+          </form>
+          <form method="post" id="register" hidden>
+            <label><span data-t="email">邮箱</span><input name="email" type="email" placeholder="name@example.com" autocomplete="email" required></label>
+            <label><span data-t="newPassword">设置密码（至少 6 位）</span><input name="password" type="password" autocomplete="new-password" required minlength="6"></label>
+            <div class="code">
+              <label><span data-t="code">邮箱验证码</span><input name="code" autocomplete="one-time-code" inputmode="numeric" minlength="6" required></label>
+              <button type="button" id="send" class="outline" disabled data-t="send">发送验证码</button>
+            </div>
+            <button class="primary" data-t="signup" disabled>注册并登录</button>
+          </form>
+        </div>
+        <div class="rank" hidden id="own"><span data-t="myRank">我的排位</span><strong id="rank"></strong></div>
+      </section>
+      <section class="card" id="adult" hidden><h2 data-t="adult">年龄确认</h2>
+        <form method="post" id="attest"><label class="check"><input type="checkbox" required><span data-t="adultCopy">我确认已满 18 岁。</span></label><button class="primary" data-t="confirm">确认</button></form>
+      </section>
+      <section class="card" id="entry"><h2 data-t="join">参赛与审核</h2><p id="participation">登录并确认年满 18 岁后，可提交本人照片参赛。</p>
+        <form method="post" id="renew" hidden><label class="check"><input type="checkbox" required><span data-t="terms">我已满 18 岁，照片为本人所有，并同意审核通过后公开照片和段位及参加全球匹配。</span></label><button class="primary" data-t="accept">同意参赛条款</button></form>
+        <div id="enrollment" hidden>
+          <p id="global-note" data-t="globalNote">全球服务暂不提供 AI 照片审核。你可以继续看榜和投票，或单独选择中国大陆审核服务参赛。</p>
+          <label><span data-t="market">照片审核方式</span><select id="market" autocomplete="off"><option value="global" data-t="global">暂不使用 AI 审核</option><option value="cn" data-t="china">选择中国大陆 AI 审核</option></select></label>
+          <form method="post" id="retry" hidden>
+            <label class="check"><input name="ai" type="checkbox" required><span data-t="retryAI">我同意将待审核的照片经昭禾腾讯云服务传至中国大陆的火山引擎（豆包）进行 AI 参赛审核。</span></label>
+            <button class="primary" data-t="retry">重新请求审核</button>
+          </form>
+          <form method="post" id="submit" hidden>
+            <label class="check"><input name="ai" type="checkbox" required><span data-t="ai">我同意将本次所选照片经昭禾腾讯云服务传至中国大陆的火山引擎（豆包）进行 AI 参赛审核。</span></label>
+            <label class="check"><input name="terms" type="checkbox" required><span data-t="terms">我已满 18 岁，照片为本人所有，并同意审核通过后公开照片和段位及参加全球匹配。</span></label>
+            <label><span data-t="nickname">昵称</span><input name="nickname" maxlength="80" required></label>
+            <label><span data-t="division">组别</span><select name="gender"><option value="male" data-t="male">男子</option><option value="female" data-t="female">女子</option></select></label>
+            <div class="fields">
+              <label><span data-t="age">年龄</span><input name="age" type="number" min="18" max="100" required></label>
+              <label><span data-t="height">身高 (cm)</span><input name="heightCM" type="number" min="100" max="250" required></label>
+              <label><span data-t="weight">体重 (kg)</span><input name="weightKG" type="number" step=".1" min="20.1" max="400" required></label>
+            </div>
+            <label><span data-t="photos">本人 JPEG 照片（1–2 张，每张不超过 5 MB）</span><input name="photos" type="file" accept="image/jpeg" multiple required></label>
+            <button class="primary" data-t="submit">提交审核</button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <div class="column reveal">
+      <section class="card" id="judging"><h2 data-t="duel">评审对局</h2><p id="duel-state">登录后可为匿名对局投票，无需上传照片。</p><div id="duel" class="duel"></div></section>
+      <section class="card" id="standings"><h2 data-t="leaderboard">排行榜</h2><p id="board-state">登录后查看最新全球排名。</p>
+        <ol id="board" class="board"></ol>
+      </section>
+    </div>
+  </div>
+  </div>
+</main>
+<footer class="wrap">
+  <a href="#top" class="back" aria-label="返回顶部"><i class="arrow"></i></a>
+  <a href="/#features" data-t="features">产品功能</a>
+  <a href="#top" data-t="ranking">全球排位</a>
+  <a href="https://apps.apple.com/cn/app/id6793439180">App Store</a>
+  <span>© Shineee 昭禾</span>
+</footer>
+</body>
+</html>

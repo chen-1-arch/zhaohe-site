@@ -1,0 +1,59 @@
+.status,.heading,.rank,.tabs,.code,.check{display:flex;align-items:center}
+.status{gap:20px;padding:20px 0;border-block:1px solid var(--line);font-size:14px}
+.status span{color:white;font-weight:600;flex-shrink:0}
+.status p{overflow-wrap:anywhere}
+#sync{margin-left:auto;white-space:nowrap;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:7%;margin:48px 0 96px}
+.column{min-width:0}
+.card+.card{margin-top:36px;border-top:1px solid var(--line);padding-top:32px}
+.heading,.rank{justify-content:space-between}
+h2{font-size:clamp(22px,1.65vw,36px);margin:0 0 20px}
+.heading h2{margin:0}
+h2:before{display:inline-block;font:500 12px monospace;letter-spacing:.1em;color:var(--muted);margin-right:16px;vertical-align:middle}
+#account h2:before{content:'01'}
+#entry h2:before{content:'02'}
+#judging h2:before{content:'03'}
+#standings h2:before{content:'04'}
+.tabs{border-bottom:1px solid var(--line);margin:14px 0 18px;gap:24px}
+.tabs button{padding:12px 0;color:var(--muted);border-bottom:2px solid transparent;font-size:15px}
+.tabs [aria-pressed=true]{color:white;border-color:white}
+.card p{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+#logout{min-height:44px;color:var(--muted);font-size:14px}
+.rank{margin-top:18px;gap:20px}
+.rank strong{font-size:1.15em}
+form,#enrollment{display:grid;gap:18px;margin-top:16px}
+#enrollment form{margin:0}
+label{display:grid;gap:6px;font-size:14px;color:#dedede;min-width:0}
+input,select{display:block;font:inherit;font-size:16px;color:white;background:#101010;border:1px solid #ffffff40;border-radius:2px;min-height:48px;padding:10px 14px;width:100%;min-width:0}
+input::placeholder{color:#878787}
+input:hover,select:hover{border-color:#999}
+input[type=file]{font-size:14px}
+input[type=checkbox]{flex:none;accent-color:white;width:19px;height:19px;min-height:0;margin:3px 0;cursor:pointer}
+.check{align-items:flex-start;gap:12px;cursor:pointer}
+.code{gap:12px;align-items:flex-end}
+.code label{flex:1}
+.code button{font-size:14px;padding:0 14px;min-height:48px}
+button:disabled{opacity:.5;cursor:default}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fields label{align-content:space-between}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel article{display:flex;flex-direction:column;gap:10px;padding-top:18px}
+.duel img{width:100%;max-height:60vh;object-fit:contain;background:#111}
+.duel button{width:100%;padding-inline:8px;margin-top:auto}
+.board{padding:0;margin:0;list-style:none}
+.board li{display:grid;grid-template-columns:55px 1fr auto;gap:12px;border-bottom:1px solid var(--line);padding:14px 0;align-items:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.board li span:first-child{color:var(--muted)}
+.board li:nth-child(-n+3) span:first-child{color:white}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%}}
+@media(max-width:720px){
+  .status{align-items:baseline;gap:4px 14px;flex-wrap:wrap;font-size:13px;padding:14px 0}
+  .status p{flex:1 1 58%}
+  .layout{display:block;margin:32px 0 64px}
+  .column+.column{margin-top:36px;padding-top:32px;border-top:1px solid var(--line)}
+}
+.status{position:sticky;top:0;z-index:2;background:#000000f7}
+@media(max-width:370px){.code button{padding-inline:8px}}
+#judging,#standings{scroll-margin-top:100px}
+#arena{min-height:90svh}
+#arena .primary{min-height:46px}
+#entry,#account{scroll-margin-top:110px}
