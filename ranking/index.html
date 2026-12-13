@@ -123,7 +123,17 @@
       </section>
     </div>
     <div class="column reveal">
-      <section class="card" id="judging"><h2 data-t="duel">评审对局</h2><p id="duel-state">登录后可为匿名对局投票，无需上传照片。</p><div id="duel" class="duel"></div></section>
+      <section class="card" id="judging"><h2 data-t="duel">评审对局</h2><p id="duel-state">登录后可为匿名对局投票，无需上传照片。</p>
+        <div id="duel" class="duel"></div>
+        <template id="duel-panel">
+          <div class="candidate">
+            <button type="button" class="next-photo" hidden></button>
+            <button type="button" class="vote-action" disabled></button>
+            <span class="swipe-hint" aria-hidden="true"></span>
+            <span class="vote-badge" aria-hidden="true" hidden></span>
+          </div>
+        </template>
+      </section>
       <section class="card" id="standings"><h2 data-t="leaderboard">排行榜</h2><p id="board-state">登录后查看最新全球排名。</p>
         <ol id="board" class="board"></ol>
       </section>
