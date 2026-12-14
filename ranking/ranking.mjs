@@ -14,7 +14,7 @@ const english = {
   globalNote:'Global AI photo review is unavailable. You can still view standings and vote, or explicitly choose mainland China review to enter.',
   ai:'I agree to send these selected photos via Shineee’s Tencent Cloud service to Volcengine (Doubao) in mainland China for AI ranking review.',
   nickname:'Nickname',division:'Division',male:'Men',female:'Women',age:'Age',height:'Height (cm)',weight:'Weight (kg)',
-  photos:'Your own JPEG photos (1–2, up to 5 MB each)',submit:'Submit for review',duel:'Judge a duel',leaderboard:'Leaderboard'
+  photos:'Your own JPEG photos (1–2, up to 5 MB each)',submit:'Submit for review',duel:'Judge a duel',leaderboard:'Leaderboard',support:'Support'
 };
 const chinese = Object.fromEntries([...document.querySelectorAll('[data-t]')].map(node => [node.dataset.t,node.textContent]));
 let lang = 'zh-Hans';
