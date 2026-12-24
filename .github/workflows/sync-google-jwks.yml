@@ -1,0 +1,63 @@
+name: Sync Google JWKS mirror
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-google-jwks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch Google public signing keys
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 5 --max-time 30 \
+            -H "Accept: application/json" \
+            https://www.googleapis.com/oauth2/v3/certs -o /tmp/google-jwks.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("/tmp/google-jwks.json"))
+          keys = data.get("keys")
+          assert isinstance(keys, list) and keys, "no keys"
+          for k in keys:
+              assert k.get("kty") == "RSA" and k.get("kid") and k.get("n") and k.get("e"), "bad key"
+          # Canonical form so that key ordering / whitespace never causes churn.
+          keys = sorted(keys, key=lambda k: k["kid"])
+          with open("/tmp/google-jwks.canon.json", "w") as f:
+              json.dump({"keys": keys}, f, indent=2, sort_keys=True)
+              f.write("\n")
+          print(f"fetched {len(keys)} keys")
+          PY
+
+      - name: Commit only when the keys changed
+        run: |
+          set -euo pipefail
+          if [ -f google-jwks.json ] && python3 - <<'PY'
+          import json, sys
+          a = json.load(open("google-jwks.json"))
+          b = json.load(open("/tmp/google-jwks.canon.json"))
+          norm = lambda d: sorted(d["keys"], key=lambda k: k["kid"])
+          sys.exit(0 if norm(a) == norm(b) else 1)
+          PY
+          then
+            echo "Google JWKS unchanged; nothing to commit."
+            exit 0
+          fi
+          cp /tmp/google-jwks.canon.json google-jwks.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add google-jwks.json
+          git commit -m "Sync Google public signing keys mirror"
+          git push origin HEAD:main
